@@ -1,0 +1,48 @@
+name: Galaxy Brain Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  galaxy-brain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create discussion 1 as Arkersoft
+        env:
+          GH_TOKEN: ${{ secrets.ARKERSOFT_TOKEN }}
+        run: |
+          gh api graphql -f query='mutation($categoryId: ID!, $title: String!, $body: String!) { createDiscussion(input: {repositoryId: "R_kgDOTDLOBA", categoryId: $categoryId, title: $title, body: $body}) { discussion { id url } } }' \
+            -f categoryId="DIC_kwDOTDLOBM4DBzoZ" \
+            -f title="Galaxy Brain setup #1" \
+            -f body="Qual a melhor forma de organizar projetos no portfolio?" \
+            --jq .data.createDiscussion.discussion.id > /tmp/d1_id.txt
+          gh api graphql -f query='mutation($categoryId: ID!, $title: String!, $body: String!) { createDiscussion(input: {repositoryId: "R_kgDOTDLOBA", categoryId: $categoryId, title: $title, body: $body}) { discussion { id url } } }' \
+            -f categoryId="DIC_kwDOTDLOBM4DBzoZ" \
+            -f title="Galaxy Brain setup #2" \
+            -f body="Como destacar skills tecnicas no portfolio?" \
+            --jq .data.createDiscussion.discussion.id > /tmp/d2_id.txt
+
+      - name: Answer as Civalski
+        env:
+          GH_TOKEN: ${{ secrets.CIVALSKI_TOKEN }}
+        run: |
+          D1=$(cat /tmp/d1_id.txt)
+          D2=$(cat /tmp/d2_id.txt)
+          gh api graphql -f query='mutation($discussionId: ID!, $body: String!) { addDiscussionComment(input: {discussionId: $discussionId, body: $body}) { comment { id } } }' \
+            -f discussionId="$D1" -f body="Organize por categorias e use cards com links para demo e codigo." \
+            --jq .data.addDiscussionComment.comment.id > /tmp/c1_id.txt
+          gh api graphql -f query='mutation($discussionId: ID!, $body: String!) { addDiscussionComment(input: {discussionId: $discussionId, body: $body}) { comment { id } } }' \
+            -f discussionId="$D2" -f body="Crie secao de skills com exemplos praticos de projetos." \
+            --jq .data.addDiscussionComment.comment.id > /tmp/c2_id.txt
+
+      - name: Mark accepted answers as Arkersoft
+        env:
+          GH_TOKEN: ${{ secrets.ARKERSOFT_TOKEN }}
+        run: |
+          gh api graphql -f query='mutation($commentId: ID!) { markDiscussionCommentAsAnswer(input: {id: $commentId}) { comment { isAnswer } } }' \
+            -f commentId="$(cat /tmp/c1_id.txt)"
+          gh api graphql -f query='mutation($commentId: ID!) { markDiscussionCommentAsAnswer(input: {id: $commentId}) { comment { isAnswer } } }' \
+            -f commentId="$(cat /tmp/c2_id.txt)"
