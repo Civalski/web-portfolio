@@ -1,0 +1,8 @@
+{
+  "query": "mutation($categoryId: ID!, $title: String!, $body: String!) { createDiscussion(input: {repositoryId: \"R_kgDOTDLOBA\", categoryId: $categoryId, title: $title, body: $body}) { discussion { number url } } }",
+  "variables": {
+    "categoryId": "DIC_kwDOTDLOBM4DBzoZ",
+    "title": "Galaxy Brain setup #2",
+    "body": "Como destacar skills técnicas no portfolio?"
+  }
+}
